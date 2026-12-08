@@ -1,0 +1,11 @@
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+export default function Register() {
+  const { register } = useAuth(); const navigate = useNavigate();
+  const [form,setForm]=useState({username:"",email:"",password:"",role:"donor",phone:""});
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setError("");setBusy(true);try{await register(form);navigate("/login",{state:{message:"Account created. Please sign in."}});}catch(err){const d=err.response?.data;setError(d?Object.entries(d).map(([k,v])=>`${k}: ${v}`).join(" "):"Could not create account.");}finally{setBusy(false);}}
+  return <div className="auth-shell"><div className="auth-aside"><span className="auth-mark"><i className="bi bi-people-fill"/></span><p className="eyebrow">BECOME PART OF THE CHANGE</p><h1>There is strength in learning together.</h1><p>Create an account to give support or apply for learning assistance.</p></div><form className="panel auth-card auth-modern" onSubmit={submit}><p className="eyebrow">JOIN EDUBRIDGE</p><h1>Create your account</h1><p className="muted">Choose how you would like to participate.</p>{error&&<div className="alert error">{error}</div>}<label>Account type<select value={form.role} onChange={e=>setForm({...form,role:e.target.value})}><option value="donor">I want to donate</option><option value="beneficiary">I need support</option></select></label><label>Username<input value={form.username} onChange={e=>setForm({...form,username:e.target.value})} required minLength="3"/></label><label>Email<input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/></label><label>Phone number (optional)<input type="tel" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label><label>Password<input type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required minLength="8"/></label><button className="btn full" disabled={busy}>{busy?"Creating account…":"Create account"} <i className="bi bi-arrow-right ms-2"/></button><p className="muted center">Already registered? <Link to="/login">Sign in</Link></p></form></div>;
+}
